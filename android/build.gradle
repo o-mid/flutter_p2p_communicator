@@ -1,0 +1,117 @@
+group 'net.p2p.corepass.flutter_p2p_communicator'
+version '1.0-SNAPSHOT'
+
+buildscript {
+    ext.kotlin_version = '1.7.10'
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath 'com.android.tools.build:gradle:7.3.1'
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.20-Beta2"
+    }
+}
+
+rootProject.allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        flatDir {
+            dirs 'libs'
+            dirs project(':flutter_p2p_communicator').file('libs')
+        }
+    }
+}
+
+apply plugin: 'com.android.library'
+apply plugin: 'kotlin-android'
+
+android {
+    if (project.android.hasProperty("namespace")) {
+        namespace 'net.p2p.corepass.flutter_p2p_communicator'
+    }
+
+    compileSdk 33
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+
+    sourceSets {
+        main.java.srcDirs += 'src/main/kotlin'
+        test.java.srcDirs += 'src/test/kotlin'
+    }
+
+    defaultConfig {
+        minSdkVersion 16
+    }
+
+    dependencies {
+        testImplementation 'org.jetbrains.kotlin:kotlin-test'
+        testImplementation 'org.mockito:mockito-core:5.0.0'
+    }
+
+    testOptions {
+        unitTests.all {
+            useJUnitPlatform()
+
+            testLogging {
+               events "passed", "skipped", "failed", "standardOut", "standardError"
+               outputs.upToDateWhen {false}
+               showStandardStreams = true
+            }
+        }
+    }
+}
+
+tasks.register("downloadAar",MyDownload){
+    String directoryOfFile = "libs"
+    String indexFilePath = directoryOfFile + "/index"
+    File indexFile = new File(projectDir, indexFilePath)
+    indexFile.delete()
+    sourceUrl = 'https://storage.googleapis.com/corepass-dev-mobile-developers/go-communicator/index.txt'
+    target = new File(indexFilePath)
+    mkdir(directoryOfFile)
+    download()
+    String latestVersionAddress = indexFile.readLines().last()
+    String latestVersionName = latestVersionAddress.split("/").last()
+    ArrayList<File> currentAars = new File(projectDir, directoryOfFile).listFiles().findAll { (it.name == latestVersionName) }
+    print("size is ${currentAars.size()}")
+    if (currentAars.isEmpty()) {
+        sourceUrl = latestVersionAddress
+        target = new File(directoryOfFile + "/" + latestVersionName)
+        download()
+    }
+    String p2pCommunicator = latestVersionName.replace(".aar","")
+    dependencies {
+        api(name: p2pCommunicator,ext:'aar')
+    }
+    // delete all other files
+    for (final def file in new File(projectDir, directoryOfFile).listFiles()) {
+        if(file.name != latestVersionName) file.delete()
+    }
+}
+
+tasks.whenTaskAdded { task ->
+    task.dependsOn "downloadAar"
+}
+
+class MyDownload extends DefaultTask {
+    @Input
+    String sourceUrl
+
+    @OutputFile
+    File target
+
+    @TaskAction
+    void download() {
+        ant.get(src: sourceUrl, dest: target)
+    }
+}

@@ -1,0 +1,8 @@
+framework module "Mobilecommunicator" {
+	header "ref.h"
+    header "Mobilecommunicator.objc.h"
+    header "Universe.objc.h"
+    header "Mobilecommunicator.h"
+
+    export *
+}
