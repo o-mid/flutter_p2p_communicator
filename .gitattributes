@@ -1,1 +1,1 @@
-ios/Mobilecommunicator.xcframework/**/Mobilecommunicator filter=lfs diff=lfs merge=lfs -text
+ios/Mobilecommunicator.xcframework/**/Versions/A/Mobilecommunicator filter=lfs diff=lfs merge=lfs -text
