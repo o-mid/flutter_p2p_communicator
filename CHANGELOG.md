@@ -7,6 +7,7 @@
 - Include `remotePeerID` in delegate transfer JSON when it is set
 - Accept unused `enableProd` on `startNode` so older callers still compile
 - Remove sample node keys from the example app
+- Restore iOS framework symlinks that the SSD copy had stored as plain files
 
 ## 1.16.0  (2023-11-21)
 

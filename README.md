@@ -13,6 +13,8 @@ In December 2026 the plugin was revisited: iOS start and result handling, payloa
 
 The example app still imports `core_web3dart` and `flutter_bip39`. Those private git dependencies were removed from `example/pubspec.yaml` so the plugin itself can resolve without that server. The example will not run until those packages are available another way.
 
+The iOS `Mobilecommunicator.xcframework` binaries are stored with Git LFS. The 1.16.0 copy on the SSD had framework symlinks saved as plain files. Those links are restored here.
+
 ## Overview
 This plugin provides a convenient way to facilitate peer-to-peer communication in Flutter applications.
 It allows seamless communication between devices over a blockchain network.
