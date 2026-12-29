@@ -1,13 +1,17 @@
 # flutter_p2p_communicator
 A Flutter plugin package for P2P (peer-to-peer) communication.
 
+Credits: the original plugin comes from the CorePass team. The package name is `net.p2p.corepass.flutter_p2p_communicator`, and the original README points at `git.energy/corepass/flutter_p2p_communicator`.
+
+The December 2026 work on this copy was done with AI assistance.
+
 ## History
 
-This tree started as a local copy of version 1.16.0 dated 21 November 2023, taken from `/Volumes/Extreme SSD/codetech/flutter_p2p_communicator-master`. The 1.0.1 tree named as the first source does not export `delegate_auth_model.dart` or `signaling_model.dart`, and it has no `addDelegatedCoreID` or `signaling` request names. Heyo imports those files and names, so 1.16.0 is the closest local copy.
+This tree started as a local copy of version 1.16.0 dated 21 November 2023. The 1.0.1 tree named as the first source does not export `delegate_auth_model.dart` or `signaling_model.dart`, and it has no `addDelegatedCoreID` or `signaling` request names. Heyo imports those files and names, so 1.16.0 is the closest local copy.
 
 The private git pin Heyo used, `3a386588` / package version 1.30.0, is not in any local git history that was checked. A stale `package_config.json` still named that cache folder, but the folder itself is gone.
 
-In December 2026 the plugin was revisited: iOS start and result handling, payload logging, and a few Dart stream and JSON details were fixed. Sample node keys in the example app were removed before this copy was published.
+In December 2026 the plugin was revisited: iOS start and result handling, payload logging, and a few Dart stream and JSON details were fixed. Sample node keys in the example app were removed before this copy was published. A later pass drops a packet the parser cannot read, and `sendReq` or `sendRes` now fail when the node is not started.
 
 `startNode` still takes `enableStaticRelays`. An `enableProd` argument is accepted and ignored, because this native build has no such flag.
 
@@ -80,7 +84,8 @@ To use this plugin, add `flutter_p2p_communicator` as a dependency in your `pubs
 dependencies:
   flutter_p2p_communicator:
     git:
-      url: git@git.energy:corepass/flutter_p2p_communicator.git
+      url: https://github.com/o-mid/flutter_p2p_communicator.git
+      ref: main
 ```
 Then run:
 ```bash

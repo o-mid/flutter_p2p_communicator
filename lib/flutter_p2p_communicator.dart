@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_p2p_communicator/model/packet_parser.dart';
 import 'package:flutter_p2p_communicator/model/req_res_model.dart';
 import 'package:flutter_p2p_communicator/utils/constants.dart';
 
@@ -83,14 +84,11 @@ class FlutterP2pCommunicator {
     _requestStream ??= _requestStreamChannel
         .receiveBroadcastStream(REQUEST_STREAM)
         .map((event) {
-      if (event != null && event.toString().isNotEmpty) {
-        final ev = jsonDecode(event);
-        final receivedRequest = P2PReqResNodeModel.fromJSON(ev);
-        if (_printLogs) receivedRequest.logReceivedRequest();
-        return receivedRequest;
-      } else {
-        return null;
+      final receivedRequest = parseNodeEvent(event);
+      if (receivedRequest != null && _printLogs) {
+        receivedRequest.logReceivedRequest();
       }
+      return receivedRequest;
     });
     return _requestStream;
   }
@@ -99,14 +97,11 @@ class FlutterP2pCommunicator {
     _responseStream ??= _responseStreamChannel
         .receiveBroadcastStream(RESPONSE_STREAM)
         .map((event) {
-      if (event != null && event.toString().isNotEmpty) {
-        final ev = jsonDecode(event);
-        final receivedResponse = P2PReqResNodeModel.fromJSON(ev);
-        if (_printLogs) receivedResponse.logReceivedResponse(_printTimeLog);
-        return receivedResponse;
-      } else {
-        return null;
+      final receivedResponse = parseNodeEvent(event);
+      if (receivedResponse != null && _printLogs) {
+        receivedResponse.logReceivedResponse(_printTimeLog);
       }
+      return receivedResponse;
     });
     return _responseStream;
   }
