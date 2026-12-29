@@ -40,12 +40,22 @@ public class SwiftFlutterP2pCommunicatorPlugin: NSObject, FlutterPlugin,FlutterS
         return nil
     }
 
+    private func emit(_ sink: FlutterEventSink?, _ payload: String) {
+        if Thread.isMainThread {
+            sink?(payload)
+        } else {
+            DispatchQueue.main.async {
+                sink?(payload)
+            }
+        }
+    }
+
     public func onResponse(_ p0: MobilecommunicatorNode?, p1: String?) {
 
         if p1 == nil {
             return;
         }
-            resSink?(p1);
+        emit(resSink, p1!)
     }
 
     public func onRequest(_ p0: MobilecommunicatorNode?, p1: String?) {
@@ -53,9 +63,7 @@ public class SwiftFlutterP2pCommunicatorPlugin: NSObject, FlutterPlugin,FlutterS
         if p1 == nil {
             return;
         }
-        reqSink?(p1);
-
-
+        emit(reqSink, p1!)
     }
   public static func register(with registrar: FlutterPluginRegistrar) {
     let channel = FlutterMethodChannel(name: "flutter_p2p_communicator", binaryMessenger: registrar.messenger())
@@ -78,6 +86,10 @@ public class SwiftFlutterP2pCommunicatorPlugin: NSObject, FlutterPlugin,FlutterS
           }
           let enableStaticRelays = (args?[ConstNames.enableStaticRelays] as? Bool) ?? true;
 
+          if node != nil {
+              try? node?.stop()
+              node = nil
+          }
           node = MobilecommunicatorNewNode(peerSeed,networkId, self, self, enableStaticRelays, &error);
           if node != nil {
               result("node started successfully");
@@ -92,7 +104,11 @@ public class SwiftFlutterP2pCommunicatorPlugin: NSObject, FlutterPlugin,FlutterS
               result(FlutterError(code: "400", message: "error, empty data", details: nil));
               return;
           }
-          node?.request(data)
+          guard let current = node else {
+              result(FlutterError(code: "400", message: "node not started", details: nil));
+              return;
+          }
+          current.request(data)
           result("successful req")
           return;
       }
@@ -101,7 +117,11 @@ public class SwiftFlutterP2pCommunicatorPlugin: NSObject, FlutterPlugin,FlutterS
               result(FlutterError(code: "400", message: "error, empty data", details: nil));
               return;
           }
-          node?.response(data)
+          guard let current = node else {
+              result(FlutterError(code: "400", message: "node not started", details: nil));
+              return;
+          }
+          current.response(data)
           result("successful res")
           return;
       }
@@ -109,6 +129,7 @@ public class SwiftFlutterP2pCommunicatorPlugin: NSObject, FlutterPlugin,FlutterS
           if node != nil {
               do{
                   try node?.stop();
+                  node = nil
                   result("node stopped");
               }
               catch{
@@ -116,7 +137,7 @@ public class SwiftFlutterP2pCommunicatorPlugin: NSObject, FlutterPlugin,FlutterS
               }
           }
           else{
-              result("node is not started");
+              result(FlutterError(code: "400", message: "node not started", details: nil));
           }
           return;
       }

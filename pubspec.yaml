@@ -1,6 +1,6 @@
 name: flutter_p2p_communicator
 description: Flutter Peer to Peer Communicator
-version: 1.16.1
+version: 1.16.2
 
 environment:
   sdk: ">=3.1.2 <4.0.0"

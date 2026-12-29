@@ -1,3 +1,12 @@
+## 1.16.2  (2026-12-29)
+
+- Drop malformed node packets instead of throwing on the request or response stream
+- Keep a numeric packet id as text
+- Return an error when sendReq or sendRes runs with no node
+- Stop the previous node before startNode, and clear it after stopNode
+- Deliver iOS request and response events on the main thread
+- Deliver Android events on the main looper when the activity is not attached
+
 ## 1.16.1  (2026-12-27)
 
 - Fix iOS `startNode` success and failure results, and stop answering the same method call twice
